@@ -37,21 +37,21 @@ export default function Home() {
           <TouchableOpacity
             style={styles.btnPrimary}
             activeOpacity={0.85}
-            onPress={() => router.push("/setup")}
-            testID="home-setup-button"
+            onPress={() => router.push("/track")}
+            testID="home-track-button"
           >
-            <Text style={styles.btnPrimaryText}>Set up your PortTag</Text>
-            <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+            <Text style={styles.btnPrimaryText}>Track my PortTag</Text>
+            <Ionicons name="locate" size={18} color="#FFFFFF" />
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.btnSecondary}
+            style={styles.btnDark}
             activeOpacity={0.85}
-            onPress={() => router.push("/tracking")}
-            testID="home-tracking-button"
+            onPress={() => router.push("/setup")}
+            testID="home-setup-button"
           >
-            <Text style={styles.btnSecondaryText}>Download tracking app</Text>
-            <Ionicons name="cloud-download-outline" size={18} color="#FFFFFF" />
+            <Text style={styles.btnDarkText}>Set up your PortTag</Text>
+            <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -100,17 +100,6 @@ const styles = StyleSheet.create({
   },
   buttonStack: { gap: 12 },
   btnPrimary: {
-    backgroundColor: "#0A0A0A",
-    borderRadius: 999,
-    paddingVertical: 16,
-    paddingHorizontal: 24,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-  },
-  btnPrimaryText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
-  btnSecondary: {
     backgroundColor: "#007AFF",
     borderRadius: 999,
     paddingVertical: 16,
@@ -120,7 +109,31 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  btnSecondaryText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
+  btnPrimaryText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
+  btnDark: {
+    backgroundColor: "#0A0A0A",
+    borderRadius: 999,
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  btnDarkText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
+  btnSecondary: {
+    backgroundColor: "transparent",
+    borderRadius: 999,
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  btnSecondaryText: { color: "#0A0A0A", fontSize: 16, fontWeight: "600" },
   btnOutline: {
     backgroundColor: "transparent",
     borderRadius: 999,

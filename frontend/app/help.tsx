@@ -41,7 +41,7 @@ const FAQS: FAQ[] = [
   },
   {
     q: "Why won't my PortTag make a sound?",
-    a: "Make sure you are within range. Check the battery. Reconnect the tracker in the app.",
+    a: "Make sure you are within range. Check the battery. Reconnect your tag from the Track screen.",
   },
   {
     q: "Can I track my item from anywhere?",
@@ -49,7 +49,7 @@ const FAQS: FAQ[] = [
   },
   {
     q: "Does PortTag work with iPhone and Android?",
-    a: "Yes, as long as the tracking app supports both iPhone and Android.",
+    a: "Yes, the PortTag app works on both iPhone and Android.",
   },
   {
     q: "Is PortTag waterproof?",

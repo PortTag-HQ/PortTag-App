@@ -34,16 +34,16 @@ export default function RootLayout() {
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen
-          name="setup"
+          name="track"
           options={{
-            title: "Setup",
+            title: "Track",
             headerTitle: () => <HeaderTitle />,
           }}
         />
         <Stack.Screen
-          name="tracking"
+          name="setup"
           options={{
-            title: "Tracking App",
+            title: "Setup",
             headerTitle: () => <HeaderTitle />,
           }}
         />

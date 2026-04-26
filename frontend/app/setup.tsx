@@ -26,30 +26,24 @@ const STEPS: Step[] = [
   },
   {
     num: 2,
-    icon: "cloud-download-outline",
-    title: "Download the tracking app",
-    description: "Get the official tracking app from your device's app store.",
-  },
-  {
-    num: 3,
     icon: "bluetooth-outline",
     title: "Turn on Bluetooth",
     description:
       "Enable Bluetooth in your phone settings so PortTag can connect.",
   },
   {
-    num: 4,
+    num: 3,
     icon: "link-outline",
     title: "Connect the tracker",
     description:
-      "Open the tracking app and pair your PortTag when it appears.",
+      "Tap 'Track my PortTag' on the home screen and pair your device when it appears.",
   },
   {
-    num: 5,
+    num: 4,
     icon: "volume-high-outline",
     title: "Test the sound button",
     description:
-      "Tap the sound test in the app to confirm everything works correctly.",
+      "Press 'Play sound' to confirm your PortTag rings and is working.",
   },
 ];
 
@@ -65,7 +59,7 @@ export default function Setup() {
         <Text style={styles.eyebrow}>GET STARTED</Text>
         <Text style={styles.title}>Set up your PortTag</Text>
         <Text style={styles.subtitle}>
-          Follow these 5 simple steps to start tracking what matters.
+          Follow these 4 simple steps to start tracking what matters.
         </Text>
 
         <View style={styles.list}>
@@ -94,11 +88,11 @@ export default function Setup() {
         <TouchableOpacity
           style={styles.nextButton}
           activeOpacity={0.85}
-          onPress={() => router.push("/tracking")}
+          onPress={() => router.push("/track")}
           testID="setup-next-button"
         >
-          <Text style={styles.nextButtonText}>Get the tracking app</Text>
-          <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+          <Text style={styles.nextButtonText}>Track my PortTag</Text>
+          <Ionicons name="locate" size={18} color="#FFFFFF" />
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
