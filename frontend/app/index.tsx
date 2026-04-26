@@ -9,9 +9,7 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-
-const HERO_IMAGE =
-  "https://static.prod-images.emergentagent.com/jobs/75fb2144-adc8-47fe-83c7-3cc3400ff3b7/images/7f092101561a78e7decfb1fa6dc4484359f42b16dad19d30dcc8d5956108e5ee.png";
+import { PORTTAG_LOGO } from "../src/logo";
 
 export default function Home() {
   const router = useRouter();
@@ -22,29 +20,18 @@ export default function Home() {
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.brandRow}>
-          <View style={styles.logoBadge}>
-            <Ionicons name="locate" size={18} color="#FFFFFF" />
-          </View>
-          <Text style={styles.brandText}>PortTag</Text>
-        </View>
-
-        <View style={styles.heroWrap}>
+        <View style={styles.heroCard}>
           <Image
-            source={{ uri: HERO_IMAGE }}
-            style={styles.heroImage}
+            source={{ uri: PORTTAG_LOGO }}
+            style={styles.heroLogo}
             resizeMode="contain"
+            testID="home-logo"
           />
         </View>
 
-        <View style={styles.copyBlock}>
-          <Text style={styles.title} testID="home-title">
-            PortTag
-          </Text>
-          <Text style={styles.subtitle}>
-            Your smart Bluetooth companion for finding what matters.
-          </Text>
-        </View>
+        <Text style={styles.subtitle}>
+          Your smart Bluetooth companion for finding what matters.
+        </Text>
 
         <View style={styles.buttonStack}>
           <TouchableOpacity
@@ -92,49 +79,24 @@ const styles = StyleSheet.create({
     paddingTop: 24,
     paddingBottom: 32,
   },
-  brandRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  logoBadge: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    backgroundColor: "#007AFF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  brandText: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#0A0A0A",
-    letterSpacing: 0.5,
-  },
-  heroWrap: {
-    marginTop: 16,
-    height: 240,
+  heroCard: {
+    height: 280,
     borderRadius: 24,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "#0A0A0A",
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "#F3F4F6",
+    paddingHorizontal: 24,
   },
-  heroImage: { width: "85%", height: "85%" },
-  copyBlock: { marginTop: 28, marginBottom: 28 },
-  title: {
-    fontSize: 36,
-    fontWeight: "800",
-    color: "#0A0A0A",
-    letterSpacing: 0.5,
-  },
+  heroLogo: { width: "100%", height: "70%" },
   subtitle: {
-    marginTop: 8,
+    marginTop: 28,
+    marginBottom: 28,
     fontSize: 16,
     lineHeight: 24,
     color: "#6B7280",
     fontWeight: "400",
+    textAlign: "center",
+    paddingHorizontal: 8,
   },
   buttonStack: { gap: 12 },
   btnPrimary: {
