@@ -152,6 +152,14 @@ export default function Track() {
 
   return (
     <SafeAreaView style={styles.safe} testID="track-screen">
+      <View style={styles.bluetoothBanner} testID="bluetooth-banner">
+        <Ionicons name="bluetooth" size={14} color="#FFFFFF" />
+        <Text style={styles.bluetoothBannerText}>
+          Bluetooth only — not GPS. Shows last known location when your tag is
+          nearby.
+        </Text>
+      </View>
+
       <View style={styles.mapWrap}>
         {isWeb ? (
           // @ts-expect-error iframe is a DOM element on web
@@ -244,8 +252,7 @@ export default function Track() {
         </TouchableOpacity>
 
         <Text style={styles.note}>
-          Bluetooth tracking works within 10–50 metres. Walk towards the pin to
-          locate your tag.
+          Bluetooth-only tracking works within 10–50 metres of your phone. PortTag can't be located when out of range — there's no GPS in the tag.
         </Text>
       </View>
     </SafeAreaView>
@@ -256,6 +263,21 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#FFFFFF" },
   center: { alignItems: "center", justifyContent: "center" },
   loadingText: { marginTop: 12, color: "#6B7280", fontSize: 14 },
+  bluetoothBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#007AFF",
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+  },
+  bluetoothBannerText: {
+    flex: 1,
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "600",
+    lineHeight: 16,
+  },
   mapWrap: { flex: 1, position: "relative" },
   map: { flex: 1, backgroundColor: "#F5F7FA" },
   mapLoader: {
