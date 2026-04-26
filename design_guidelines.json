@@ -1,0 +1,162 @@
+{
+  "theme": "Light Theme",
+  "archetype": "Archetype 4 (Swiss & High-Contrast) adapted for Mobile Utility",
+  "global_rules": {
+    "aesthetic": "Clean, modern, minimal, and professional. Black, white, and blue colour theme.",
+    "border_radius": "Smooth, rounded UI elements (16px to 999px for pills)",
+    "shadows": "Very subtle dropshadows for cards to float above the pure white/off-white background",
+    "spacing": "Generous spacing. Use 24px padding on main containers to allow the UI to breathe."
+  },
+  "colors": {
+    "background": {
+      "primary": "#FFFFFF",
+      "secondary": "#F9FAFB"
+    },
+    "brand": {
+      "blue": "#007AFF",
+      "blue_active": "#0056B3",
+      "black": "#0A0A0A",
+      "black_active": "#1F2937"
+    },
+    "text": {
+      "primary": "#111827",
+      "secondary": "#6B7280",
+      "inverse": "#FFFFFF",
+      "blue": "#007AFF"
+    },
+    "border": {
+      "default": "#E5E7EB",
+      "focus": "#007AFF"
+    }
+  },
+  "typography": {
+    "font_family": "System (Platform.OS === 'ios' ? 'System' : 'Roboto')",
+    "hierarchy": {
+      "h1": { "fontSize": 32, "fontWeight": "800", "letterSpacing": 0.5 },
+      "h2": { "fontSize": 24, "fontWeight": "700", "letterSpacing": 0.3 },
+      "h3": { "fontSize": 18, "fontWeight": "600" },
+      "body": { "fontSize": 16, "fontWeight": "400", "lineHeight": 24 },
+      "small": { "fontSize": 14, "fontWeight": "500" }
+    }
+  },
+  "components": {
+    "button": {
+      "primary": {
+        "backgroundColor": "#0A0A0A",
+        "textColor": "#FFFFFF",
+        "borderRadius": 999,
+        "paddingVertical": 16,
+        "paddingHorizontal": 24,
+        "alignItems": "center",
+        "justifyContent": "center",
+        "fontWeight": "600"
+      },
+      "secondary": {
+        "backgroundColor": "#007AFF",
+        "textColor": "#FFFFFF",
+        "borderRadius": 999,
+        "paddingVertical": 16,
+        "paddingHorizontal": 24,
+        "alignItems": "center",
+        "justifyContent": "center",
+        "fontWeight": "600"
+      },
+      "outline": {
+        "backgroundColor": "transparent",
+        "borderColor": "#E5E7EB",
+        "borderWidth": 1,
+        "textColor": "#111827",
+        "borderRadius": 999,
+        "paddingVertical": 16,
+        "paddingHorizontal": 24,
+        "alignItems": "center",
+        "justifyContent": "center",
+        "fontWeight": "600"
+      }
+    },
+    "card": {
+      "backgroundColor": "#FFFFFF",
+      "borderRadius": 16,
+      "padding": 20,
+      "borderColor": "#F3F4F6",
+      "borderWidth": 1,
+      "shadowColor": "#000000",
+      "shadowOffset": { "width": 0, "height": 2 },
+      "shadowOpacity": 0.05,
+      "shadowRadius": 8,
+      "elevation": 2
+    },
+    "icons": {
+      "provider": "@expo/vector-icons",
+      "family": "Ionicons",
+      "size": {
+        "default": 24,
+        "large": 32
+      }
+    }
+  },
+  "screens": {
+    "Home": {
+      "layout": "Flex container, centered content, bottom-heavy buttons.",
+      "elements": [
+        "Hero Image: Display the PortTag tracker image centered.",
+        "Title: 'PortTag' in H1.",
+        "Subtitle: 'Your smart companion for finding what matters.'",
+        "Buttons: 3 stacked buttons taking full width at the bottom (Set up your PortTag [Primary], Download tracking app [Secondary], Help & Support [Outline])."
+      ]
+    },
+    "Setup": {
+      "layout": "Vertical ScrollView with padded container.",
+      "elements": [
+        "Header text: 'Activate your PortTag'",
+        "List of 5 Steps: Render as a vertical sequence. Each step should be a Card or Row containing: an Icon (left), Step Number + Title (middle), and short description.",
+        "Step 1: 'Remove Battery Tab' (Icon: battery-charging)",
+        "Step 2: 'Download App' (Icon: download-outline)",
+        "Step 3: 'Enable Bluetooth' (Icon: bluetooth)",
+        "Step 4: 'Pair Device' (Icon: link)",
+        "Step 5: 'Test Sound' (Icon: volume-high)"
+      ]
+    },
+    "TrackingApp": {
+      "layout": "Vertical ScrollView, clean tech aesthetic.",
+      "elements": [
+        "Hero Image: Smartphone lifestyle image.",
+        "Title: 'Get the Tracking App'",
+        "Description: 'To locate your PortTag on a map, you will need our advanced tracking app. Ensure Bluetooth is enabled.'",
+        "Buttons: Two large outline buttons with icons for 'Download on the App Store' (logo-apple) and 'Get it on Google Play' (logo-google)."
+      ]
+    },
+    "HelpSupport": {
+      "layout": "Vertical ScrollView.",
+      "elements": [
+        "Header: 'Help & Support'",
+        "FAQ Section: A list of 9 expandable items. Use state to toggle visibility of answers. Questions should cover battery replacement, range, waterproof rating, reset process, etc.",
+        "Contact Section: Card at the bottom with text 'Still need help?' and a button that uses `Linking.openURL('mailto:support.porttag@gmail.com')`."
+      ]
+    }
+  },
+  "media": {
+    "porttag_hero": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/75fb2144-adc8-47fe-83c7-3cc3400ff3b7/images/7f092101561a78e7decfb1fa6dc4484359f42b16dad19d30dcc8d5956108e5ee.png",
+      "description": "High-tech minimalist circular tracker device. Use on the Home screen.",
+      "category": "hero"
+    },
+    "smartphone_lifestyle": {
+      "url": "https://images.pexels.com/photos/7657609/pexels-photo-7657609.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Minimalist smartphone desk setup. Use on the Tracking App screen.",
+      "category": "lifestyle"
+    }
+  },
+  "testing_rules": {
+    "data_testids": "All interactive buttons (TouchableOpacity/Pressable) MUST have a testID prop (e.g., testID='home-setup-button')."
+  },
+  "instructions_to_main_agent": [
+    "This is a React Native Expo application, NOT a web application.",
+    "Use standard React Native components (View, Text, ScrollView, TouchableOpacity, Image, StyleSheet) or Tailwind via NativeWind if preconfigured.",
+    "Build a Stack Navigator (using @react-navigation/native) containing 4 screens: Home, Setup, TrackingApp, HelpSupport.",
+    "Ensure all buttons have proper onPress handlers. Help section email must open the mail client.",
+    "Implement the FAQ as an accordion using React state (expanded index or array of expanded IDs).",
+    "Use @expo/vector-icons (Ionicons) for all iconography as specified in the Setup steps.",
+    "Do NOT add backend fetching, this is purely static frontend."
+  ]
+}
