@@ -111,6 +111,10 @@ class TagCreate(BaseModel):
     name: str = Field(min_length=1, max_length=50)
 
 
+class TagUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=50)
+
+
 class TagOut(BaseModel):
     id: str
     code: str
@@ -243,6 +247,40 @@ async def list_tags(user: dict = Depends(get_current_user)):
         }
         for t in tags
     ]
+
+
+@api.patch("/tags/{tag_id}", response_model=TagOut)
+async def update_tag(
+    tag_id: str, body: TagUpdate, user: dict = Depends(get_current_user)
+):
+    tag = await db.tags.find_one({"id": tag_id}, {"_id": 0})
+    if not tag:
+        raise HTTPException(404, "Tag not found")
+    if tag["owner_id"] != user["id"]:
+        raise HTTPException(403, "Not your tag")
+    new_name = body.name.strip()
+    await db.tags.update_one({"id": tag_id}, {"$set": {"name": new_name}})
+    # Keep conversation snapshots in sync so chats show the new name
+    await db.conversations.update_many(
+        {"tag_id": tag_id}, {"$set": {"tag_name": new_name}}
+    )
+    return {
+        "id": tag["id"],
+        "code": tag["code"],
+        "name": new_name,
+        "created_at": tag["created_at"],
+    }
+
+
+@api.delete("/tags/{tag_id}")
+async def delete_tag(tag_id: str, user: dict = Depends(get_current_user)):
+    tag = await db.tags.find_one({"id": tag_id}, {"_id": 0})
+    if not tag:
+        raise HTTPException(404, "Tag not found")
+    if tag["owner_id"] != user["id"]:
+        raise HTTPException(403, "Not your tag")
+    await db.tags.delete_one({"id": tag_id})
+    return {"ok": True}
 
 
 # ----- Found / Conversation endpoints -----

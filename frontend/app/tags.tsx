@@ -27,9 +27,16 @@ export default function MyTags() {
   const [tags, setTags] = useState<Tag[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [adding, setAdding] = useState(false);
-  const [newName, setNewName] = useState("");
+
+  // form state shared by add/edit
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingTag, setEditingTag] = useState<Tag | null>(null); // null = add mode
+  const [nameInput, setNameInput] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // delete confirmation
+  const [deleteTarget, setDeleteTarget] = useState<Tag | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (authLoading) return;
@@ -57,18 +64,55 @@ export default function MyTags() {
     load();
   }, []);
 
-  const addTag = async () => {
-    if (!newName.trim()) return;
+  const openAdd = () => {
+    setEditingTag(null);
+    setNameInput("");
+    setEditorOpen(true);
+  };
+
+  const openEdit = (t: Tag) => {
+    setEditingTag(t);
+    setNameInput(t.name);
+    setEditorOpen(true);
+  };
+
+  const closeEditor = () => {
+    setEditorOpen(false);
+    setEditingTag(null);
+    setNameInput("");
+  };
+
+  const submitEditor = async () => {
+    const name = nameInput.trim();
+    if (!name) return;
     setBusy(true);
     try {
-      const t = await api.createTag(newName.trim());
-      setTags((prev) => [t, ...prev]);
-      setNewName("");
-      setAdding(false);
+      if (editingTag) {
+        const updated = await api.updateTag(editingTag.id, name);
+        setTags((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+      } else {
+        const created = await api.createTag(name);
+        setTags((prev) => [created, ...prev]);
+      }
+      closeEditor();
     } catch (e: any) {
-      Alert.alert("Error", e.message || "Could not create tag");
+      Alert.alert("Error", e.message || "Could not save tag");
     } finally {
       setBusy(false);
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await api.deleteTag(deleteTarget.id);
+      setTags((prev) => prev.filter((t) => t.id !== deleteTarget.id));
+      setDeleteTarget(null);
+    } catch (e: any) {
+      Alert.alert("Error", e.message || "Could not delete tag");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -83,13 +127,13 @@ export default function MyTags() {
   return (
     <SafeAreaView style={styles.safe} testID="tags-screen">
       <View style={styles.header}>
-        <View>
+        <View style={{ flex: 1 }}>
           <Text style={styles.eyebrow}>YOUR TAGS</Text>
           <Text style={styles.title}>My PortTags</Text>
         </View>
         <TouchableOpacity
           style={styles.addBtn}
-          onPress={() => setAdding(true)}
+          onPress={openAdd}
           testID="add-tag-button"
         >
           <Ionicons name="add" size={22} color="#FFFFFF" />
@@ -123,18 +167,37 @@ export default function MyTags() {
               <Ionicons name="locate" size={20} color="#FFFFFF" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.tagName}>{item.name}</Text>
+              <Text style={styles.tagName} numberOfLines={1}>
+                {item.name}
+              </Text>
               <Text style={styles.tagCode}>{item.code}</Text>
             </View>
+            <TouchableOpacity
+              style={styles.iconBtn}
+              onPress={() => openEdit(item)}
+              testID={`tag-edit-${item.code}`}
+              hitSlop={8}
+            >
+              <Ionicons name="pencil" size={18} color="#0A0A0A" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.iconBtn, styles.iconBtnDanger]}
+              onPress={() => setDeleteTarget(item)}
+              testID={`tag-delete-${item.code}`}
+              hitSlop={8}
+            >
+              <Ionicons name="trash-outline" size={18} color="#DC2626" />
+            </TouchableOpacity>
           </View>
         )}
       />
 
+      {/* Add / Edit modal */}
       <Modal
-        visible={adding}
+        visible={editorOpen}
         transparent
         animationType="slide"
-        onRequestClose={() => setAdding(false)}
+        onRequestClose={closeEditor}
       >
         <KeyboardAvoidingView
           style={styles.modalBackdrop}
@@ -142,42 +205,83 @@ export default function MyTags() {
         >
           <View style={styles.modalSheet}>
             <View style={styles.handle} />
-            <Text style={styles.modalTitle}>Register a new PortTag</Text>
+            <Text style={styles.modalTitle}>
+              {editingTag ? "Rename PortTag" : "Register a new PortTag"}
+            </Text>
             <Text style={styles.modalSub}>
-              Give it a name so you can recognise it later.
+              {editingTag
+                ? `Update the name for ${editingTag.code}.`
+                : "Give it a name so you can recognise it later."}
             </Text>
             <TextInput
               style={styles.input}
               placeholder="e.g. Keys, Backpack, Laptop bag"
               placeholderTextColor="#9CA3AF"
-              value={newName}
-              onChangeText={setNewName}
+              value={nameInput}
+              onChangeText={setNameInput}
               autoFocus
-              testID="new-tag-input"
+              testID="tag-name-input"
             />
             <TouchableOpacity
               style={[styles.modalSubmit, busy && { opacity: 0.6 }]}
-              onPress={addTag}
-              disabled={busy}
-              testID="new-tag-submit"
+              onPress={submitEditor}
+              disabled={busy || !nameInput.trim()}
+              testID="tag-name-submit"
             >
               {busy ? (
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
-                <Text style={styles.modalSubmitText}>Generate code</Text>
+                <Text style={styles.modalSubmitText}>
+                  {editingTag ? "Save changes" : "Generate code"}
+                </Text>
               )}
             </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.modalCancel}
-              onPress={() => {
-                setNewName("");
-                setAdding(false);
-              }}
-            >
+            <TouchableOpacity style={styles.modalCancel} onPress={closeEditor}>
               <Text style={styles.modalCancelText}>Cancel</Text>
             </TouchableOpacity>
           </View>
         </KeyboardAvoidingView>
+      </Modal>
+
+      {/* Delete confirmation modal */}
+      <Modal
+        visible={!!deleteTarget}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setDeleteTarget(null)}
+      >
+        <View style={styles.confirmBackdrop}>
+          <View style={styles.confirmCard}>
+            <View style={styles.confirmIconWrap}>
+              <Ionicons name="trash" size={22} color="#FFFFFF" />
+            </View>
+            <Text style={styles.confirmTitle}>Delete this PortTag?</Text>
+            <Text style={styles.confirmText}>
+              {deleteTarget
+                ? `"${deleteTarget.name}" (${deleteTarget.code}) will be removed. Anyone who finds the physical tag will no longer be able to message you through it.`
+                : ""}
+            </Text>
+            <TouchableOpacity
+              style={[styles.confirmDelete, deleting && { opacity: 0.6 }]}
+              onPress={confirmDelete}
+              disabled={deleting}
+              testID="tag-delete-confirm"
+            >
+              {deleting ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.confirmDeleteText}>Yes, delete</Text>
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.confirmCancel}
+              onPress={() => setDeleteTarget(null)}
+              disabled={deleting}
+            >
+              <Text style={styles.confirmCancelText}>Keep tag</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
       </Modal>
     </SafeAreaView>
   );
@@ -191,7 +295,6 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     flexDirection: "row",
     alignItems: "flex-end",
-    justifyContent: "space-between",
   },
   eyebrow: {
     fontSize: 12,
@@ -220,15 +323,16 @@ const styles = StyleSheet.create({
     backgroundColor: "#007AFF",
     alignItems: "center",
     justifyContent: "center",
+    marginBottom: 4,
   },
   list: { paddingHorizontal: 24, paddingBottom: 40, gap: 10 },
   tagCard: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
+    gap: 12,
     backgroundColor: "#FFFFFF",
     borderRadius: 14,
-    padding: 14,
+    padding: 12,
     borderWidth: 1,
     borderColor: "#F3F4F6",
   },
@@ -247,6 +351,17 @@ const styles = StyleSheet.create({
     marginTop: 2,
     letterSpacing: 0.5,
     fontWeight: "600",
+  },
+  iconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  iconBtnDanger: {
+    backgroundColor: "#FEF2F2",
   },
   empty: { alignItems: "center", paddingTop: 60, gap: 8 },
   emptyText: { fontSize: 16, fontWeight: "600", color: "#0A0A0A" },
@@ -297,4 +412,53 @@ const styles = StyleSheet.create({
   modalSubmitText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
   modalCancel: { alignItems: "center", paddingVertical: 14 },
   modalCancelText: { color: "#6B7280", fontSize: 14 },
+  confirmBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+  },
+  confirmCard: {
+    width: "100%",
+    maxWidth: 400,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 24,
+    padding: 24,
+    alignItems: "center",
+  },
+  confirmIconWrap: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: "#DC2626",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 14,
+  },
+  confirmTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#0A0A0A",
+    marginBottom: 8,
+    textAlign: "center",
+  },
+  confirmText: {
+    fontSize: 14,
+    color: "#6B7280",
+    lineHeight: 20,
+    textAlign: "center",
+    marginBottom: 20,
+  },
+  confirmDelete: {
+    backgroundColor: "#DC2626",
+    borderRadius: 999,
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    width: "100%",
+    alignItems: "center",
+  },
+  confirmDeleteText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
+  confirmCancel: { paddingVertical: 14 },
+  confirmCancelText: { color: "#6B7280", fontSize: 14, fontWeight: "500" },
 });

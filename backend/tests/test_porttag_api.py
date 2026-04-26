@@ -200,3 +200,121 @@ class TestFoundAndMessaging:
                            headers={**out_h, "Content-Type": "application/json"},
                            json={"text": "intrude"}, timeout=15)
         assert r2.status_code == 403
+
+
+
+# ---- tags edit/delete (iteration 3) ----
+class TestTagEditDelete:
+    def test_patch_renames_tag(self, alice_auth):
+        # create tag
+        r = requests.post(f"{API}/tags", headers=_h(alice_auth),
+                          json={"name": "TEST_OldName"}, timeout=15)
+        assert r.status_code == 200, r.text
+        tag = r.json()
+        tid = tag["id"]
+        original_code = tag["code"]
+
+        # rename
+        r2 = requests.patch(f"{API}/tags/{tid}", headers=_h(alice_auth),
+                            json={"name": "TEST_NewName"}, timeout=15)
+        assert r2.status_code == 200, r2.text
+        updated = r2.json()
+        assert updated["id"] == tid
+        assert updated["name"] == "TEST_NewName"
+        assert updated["code"] == original_code  # code unchanged
+
+        # GET verify persistence
+        r3 = requests.get(f"{API}/tags", headers=_h(alice_auth), timeout=15)
+        assert r3.status_code == 200
+        match = [t for t in r3.json() if t["id"] == tid]
+        assert len(match) == 1
+        assert match[0]["name"] == "TEST_NewName"
+
+    def test_patch_propagates_to_conversation_tag_name(self, alice_auth, bob_auth):
+        # Alice creates new tag
+        r = requests.post(f"{API}/tags", headers=_h(alice_auth),
+                          json={"name": "TEST_Conv_Original"}, timeout=15)
+        assert r.status_code == 200
+        tag = r.json()
+
+        # Bob reports finding it -> creates conversation snapshot
+        rf = requests.post(f"{API}/found", headers=_h(bob_auth),
+                          json={"tag_code": tag["code"], "message": "Found it"}, timeout=15)
+        assert rf.status_code == 200, rf.text
+        conv = rf.json()
+        assert conv["tag_name"] == "TEST_Conv_Original"
+        cid = conv["id"]
+
+        # Alice renames
+        rp = requests.patch(f"{API}/tags/{tag['id']}", headers=_h(alice_auth),
+                            json={"name": "TEST_Conv_Renamed"}, timeout=15)
+        assert rp.status_code == 200
+
+        # Conversation snapshot updated
+        rc = requests.get(f"{API}/conversations/{cid}", headers=_h(alice_auth), timeout=15)
+        assert rc.status_code == 200
+        assert rc.json()["tag_name"] == "TEST_Conv_Renamed"
+
+        # Bob should also see updated name
+        rc2 = requests.get(f"{API}/conversations/{cid}", headers=_h(bob_auth), timeout=15)
+        assert rc2.status_code == 200
+        assert rc2.json()["tag_name"] == "TEST_Conv_Renamed"
+
+    def test_patch_403_when_not_owner(self, alice_auth, bob_auth):
+        r = requests.post(f"{API}/tags", headers=_h(alice_auth),
+                          json={"name": "TEST_AliceOwned"}, timeout=15)
+        tid = r.json()["id"]
+
+        # Bob tries to rename
+        r2 = requests.patch(f"{API}/tags/{tid}", headers=_h(bob_auth),
+                            json={"name": "TEST_HackedByBob"}, timeout=15)
+        assert r2.status_code == 403
+
+        # confirm name unchanged
+        listing = requests.get(f"{API}/tags", headers=_h(alice_auth), timeout=15).json()
+        match = [t for t in listing if t["id"] == tid][0]
+        assert match["name"] == "TEST_AliceOwned"
+
+    def test_patch_404_when_not_found(self, alice_auth):
+        fake_id = str(uuid.uuid4())
+        r = requests.patch(f"{API}/tags/{fake_id}", headers=_h(alice_auth),
+                           json={"name": "doesntmatter"}, timeout=15)
+        assert r.status_code == 404
+
+    def test_delete_removes_tag(self, alice_auth):
+        r = requests.post(f"{API}/tags", headers=_h(alice_auth),
+                          json={"name": "TEST_ToDelete"}, timeout=15)
+        tid = r.json()["id"]
+
+        # Tag is in list
+        listing = requests.get(f"{API}/tags", headers=_h(alice_auth), timeout=15).json()
+        assert any(t["id"] == tid for t in listing)
+
+        # Delete
+        rd = requests.delete(f"{API}/tags/{tid}", headers=_h(alice_auth), timeout=15)
+        assert rd.status_code == 200, rd.text
+        assert rd.json().get("ok") is True
+
+        # No longer in listing
+        listing2 = requests.get(f"{API}/tags", headers=_h(alice_auth), timeout=15).json()
+        assert not any(t["id"] == tid for t in listing2)
+
+    def test_delete_403_when_not_owner(self, alice_auth, bob_auth):
+        r = requests.post(f"{API}/tags", headers=_h(alice_auth),
+                          json={"name": "TEST_AliceProtect"}, timeout=15)
+        tid = r.json()["id"]
+
+        rd = requests.delete(f"{API}/tags/{tid}", headers=_h(bob_auth), timeout=15)
+        assert rd.status_code == 403
+
+        # still exists
+        listing = requests.get(f"{API}/tags", headers=_h(alice_auth), timeout=15).json()
+        assert any(t["id"] == tid for t in listing)
+
+        # cleanup
+        requests.delete(f"{API}/tags/{tid}", headers=_h(alice_auth), timeout=15)
+
+    def test_delete_404_when_not_found(self, alice_auth):
+        fake_id = str(uuid.uuid4())
+        r = requests.delete(f"{API}/tags/{fake_id}", headers=_h(alice_auth), timeout=15)
+        assert r.status_code == 404

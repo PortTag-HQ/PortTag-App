@@ -99,6 +99,10 @@ export const api = {
   listTags: () => request<any[]>("/tags"),
   createTag: (name: string) =>
     request<any>("/tags", { method: "POST", body: { name } }),
+  updateTag: (id: string, name: string) =>
+    request<any>(`/tags/${id}`, { method: "PATCH", body: { name } }),
+  deleteTag: (id: string) =>
+    request<{ ok: boolean }>(`/tags/${id}`, { method: "DELETE" }),
   reportFound: (tag_code: string, message: string) =>
     request<any>("/found", { method: "POST", body: { tag_code, message } }),
   listConversations: () => request<any[]>("/conversations"),
